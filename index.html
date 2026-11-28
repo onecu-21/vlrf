@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>VRF Replay 2D</title>
+  </head>
+  <body>
+    <header class="cds--header" aria-label="VRF Replay 2D">
+      <span class="cds--header__name"><span class="cds--header__name--prefix">VRF</span>&nbsp;Replay 2D</span>
+      <span id="info">불러온 리플레이 없음</span>
+
+      <div class="cds--toggle" data-toggle>
+        <button id="trails" class="cds--toggle__button" type="button" role="switch" aria-checked="true" aria-labelledby="trails-label"></button>
+        <div class="cds--toggle__label">
+          <span id="trails-label" class="cds--toggle__label-text">이동 궤적</span>
+          <div class="cds--toggle__appearance cds--toggle__appearance--sm">
+            <div class="cds--toggle__switch cds--toggle__switch--checked"></div>
+          </div>
+        </div>
+      </div>
+      <div class="cds--toggle" data-toggle>
+        <button id="shots" class="cds--toggle__button" type="button" role="switch" aria-checked="true" aria-labelledby="shots-label"></button>
+        <div class="cds--toggle__label">
+          <span id="shots-label" class="cds--toggle__label-text">사격선</span>
+          <div class="cds--toggle__appearance cds--toggle__appearance--sm">
+            <div class="cds--toggle__switch cds--toggle__switch--checked"></div>
+          </div>
+        </div>
+      </div>
+      <button id="reset-view" class="cds--btn cds--btn--ghost" type="button">
+        화면 맞춤<span data-icon="centerToFit" class="cds--btn__icon"></span>
+      </button>
+      <button id="open" class="cds--btn cds--btn--primary" type="button">
+        VRF 열기<span data-icon="folder" class="cds--btn__icon"></span>
+      </button>
+    </header>
+
+    <div id="status" role="status" hidden></div>
+
+    <main>
+      <div id="stage">
+        <canvas id="map"></canvas>
+        <div id="empty">
+          <h1>리플레이를 열어 주세요</h1>
+          <p>VALORANT <code>.vrf</code> 파일을 선택하거나 창에 끌어다 놓으세요.</p>
+          <button id="empty-open" class="cds--btn cds--btn--primary" type="button">
+            VRF 열기<span data-icon="folder" class="cds--btn__icon"></span>
+          </button>
+          <div id="about"></div>
+        </div>
+      </div>
+      <aside class="cds--layer-one">
+        <div class="panel-head">
+          <h2>점수판</h2>
+          <div id="hs-style" class="cds--content-switcher cds--content-switcher--sm" role="tablist" aria-label="헤드샷율 계산 방식">
+            <button class="cds--content-switcher-btn" type="button" role="tab" data-value="valorant" title="총기 머리 적중 / 총기 전체 적중">
+              <span class="cds--content-switcher__label">발로란트</span>
+            </button>
+            <button class="cds--content-switcher-btn" type="button" role="tab" data-value="cs2" title="헤드샷 처치 / 전체 처치">
+              <span class="cds--content-switcher__label">CS2</span>
+            </button>
+          </div>
+        </div>
+        <table class="cds--data-table cds--data-table--sm" id="board">
+          <thead>
+            <tr>
+              <th scope="col"><div class="cds--table-header-label">플레이어</div></th>
+              <th scope="col" class="num"><div class="cds--table-header-label">K / D / A</div></th>
+              <th scope="col" class="num"><div class="cds--table-header-label">HS%</div></th>
+            </tr>
+          </thead>
+          <tbody id="players"></tbody>
+        </table>
+        <div id="detail"></div>
+        <h2 id="feed-title">이번 라운드</h2>
+        <ol id="feed"></ol>
+      </aside>
+    </main>
+
+    <footer>
+      <div id="rounds" aria-label="라운드 선택"></div>
+      <div id="track" aria-label="현재 라운드 타임라인">
+        <div id="progress"></div>
+        <div id="marks"></div>
+        <div id="playhead" hidden></div>
+      </div>
+      <div id="legend">
+        <span id="focus">전체 플레이어 · 점수판에서 선택하면 그 플레이어의 K/D만 표시</span>
+        <span><span data-icon="caretUp"></span>킬</span>
+        <span><span data-icon="close"></span>데스</span>
+        <span><span data-icon="add"></span>부활</span>
+        <span class="spike"><span data-icon="flag"></span>설치</span>
+        <span><span data-icon="checkmark"></span>해체</span>
+        <span class="spike"><span data-icon="fire"></span>폭발</span>
+      </div>
+      <div class="controls">
+        <button id="prev-round" class="cds--btn cds--btn--ghost cds--btn--md cds--btn--icon-only" type="button" aria-label="이전 라운드" title="이전 라운드" disabled>
+          <span data-icon="skipBack" class="cds--btn__icon"></span>
+        </button>
+        <button id="play" class="cds--btn cds--btn--primary cds--btn--md cds--btn--icon-only" type="button" aria-label="재생" title="재생 (Space)" disabled></button>
+        <button id="next-round" class="cds--btn cds--btn--ghost cds--btn--md cds--btn--icon-only" type="button" aria-label="다음 라운드" title="다음 라운드" disabled>
+          <span data-icon="skipForward" class="cds--btn__icon"></span>
+        </button>
+        <div class="cds--select cds--select--inline">
+          <label for="speed" class="cds--label">배속</label>
+          <div class="cds--select-input--inline__wrapper">
+            <div class="cds--select-input__wrapper">
+              <select id="speed" class="cds--select-input">
+                <option value="0.5">0.5×</option>
+                <option value="1" selected>1×</option>
+                <option value="2">2×</option>
+                <option value="4">4×</option>
+                <option value="8">8×</option>
+              </select>
+              <span data-icon="chevronDown" class="cds--select__arrow"></span>
+            </div>
+          </div>
+        </div>
+        <span id="clock">0:00 / 0:00</span>
+        <span id="round" class="cds--tag cds--tag--cool-gray" hidden></span>
+      </div>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

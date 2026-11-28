@@ -1,0 +1,29 @@
+{
+  "name": "vlrf",
+  "private": true,
+  "license": "Apache-2.0",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:wasm": "cargo build --release --locked -p replay-wasm --target wasm32-unknown-unknown && wasm-bindgen --target web --out-dir src/wasm-pkg target/wasm32-unknown-unknown/release/replay_wasm.wasm",
+    "build:web": "tsc --noEmit && vite build --mode web",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@carbon/icon-helpers": "^10.85.0",
+    "@carbon/icons": "^11.92.0",
+    "@carbon/styles": "^1.120.0",
+    "@fontsource/ibm-plex-sans": "^5.3.0",
+    "@fontsource/ibm-plex-sans-kr": "^5.3.0",
+    "@tauri-apps/api": "^2.12.5",
+    "@tauri-apps/plugin-dialog": "^2.8.4"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.12.6",
+    "sass": "^1.108.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.0"
+  }
+}

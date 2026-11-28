@@ -1,0 +1,292 @@
+/* IBM Carbon, Gray 100 테마. 색·간격·글꼴은 Carbon 토큰을 쓴다. */
+@use "@carbon/styles/scss/config" with (
+  $css--font-face: false
+);
+@use "@carbon/styles/scss/reset";
+// 컴포넌트의 여백과 크기가 의존하는 레이아웃 토큰.
+@use "@carbon/styles/scss/layout";
+@use "@carbon/styles/scss/themes";
+@use "@carbon/styles/scss/theme" with (
+  $theme: themes.$g100
+);
+@use "@carbon/styles/scss/type";
+@use "@carbon/styles/scss/spacing" as *;
+@use "@carbon/styles/scss/components/button";
+@use "@carbon/styles/scss/components/content-switcher";
+@use "@carbon/styles/scss/components/data-table";
+@use "@carbon/styles/scss/components/link";
+@use "@carbon/styles/scss/components/notification";
+@use "@carbon/styles/scss/components/progress-bar";
+@use "@carbon/styles/scss/components/select";
+@use "@carbon/styles/scss/components/tag";
+@use "@carbon/styles/scss/components/tile";
+@use "@carbon/styles/scss/components/toggle";
+@use "@carbon/styles/scss/components/ui-shell/header";
+
+:root {
+  @include theme.theme();
+
+  /* 팀과 스파이크 색. `renderer.ts` 의 캔버스 색과 같아야 한다. */
+  --team0: #08bdba; /* teal 40 */
+  --team1: #fa4d56; /* red 50 */
+  --spike: #f1c21b; /* yellow 30 */
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  @include type.type-style("body-compact-01");
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--cds-background);
+  color: var(--cds-text-primary);
+  font-family: "IBM Plex Sans", "IBM Plex Sans KR", system-ui, sans-serif;
+  user-select: none;
+}
+button, select, input { font-family: inherit; }
+h2 {
+  @include type.type-style("heading-compact-01");
+  margin: $spacing-05 0 $spacing-03;
+}
+
+/* 헤더: Carbon UI shell 을 고정 위치 대신 flex 흐름에 둔다. */
+.cds--header {
+  position: static;
+  flex: none;
+  gap: $spacing-05;
+}
+.cds--header__name { padding: 0 0 0 $spacing-05; }
+#info {
+  flex: 1;
+  color: var(--cds-text-secondary);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cds--header .cds--toggle { flex: none; }
+.cds--header .cds--toggle__label { display: flex; flex-direction: row; align-items: center; gap: $spacing-03; cursor: pointer; }
+.cds--header .cds--toggle__appearance { margin: 0; }
+.cds--header .cds--toggle__label-text { margin: 0; }
+.cds--header .cds--btn { align-self: stretch; align-items: center; padding-block: 0; }
+
+#status { padding: 0 $spacing-05; background: var(--cds-layer-01); }
+#status .cds--inline-notification { max-width: none; margin-block: $spacing-02; user-select: text; }
+
+main { flex: 1; display: flex; min-height: 0; }
+#stage { flex: 1; position: relative; min-width: 0; }
+#map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+#map:active { cursor: grabbing; }
+#empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: $spacing-05;
+  width: max-content;
+  max-width: 100%;
+  margin: auto;
+  padding: $spacing-07;
+
+  h1 { @include type.type-style("heading-05"); }
+  p { color: var(--cds-text-secondary); }
+  code { @include type.type-style("code-02"); }
+  #about { @include type.type-style("helper-text-01"); max-width: 440px; margin-top: $spacing-05; }
+  #about p { margin-bottom: $spacing-02; color: var(--cds-text-helper); }
+  #about .cds--link { display: inline; }
+}
+
+/* 오른쪽 패널 */
+aside {
+  width: 360px;
+  overflow-y: auto;
+  padding: 0 $spacing-05 $spacing-05;
+  background: var(--cds-layer-01);
+  border-left: 1px solid var(--cds-border-subtle-01);
+}
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $spacing-05;
+  padding-block: $spacing-03;
+
+  h2 { margin: 0; }
+  .cds--content-switcher { width: 200px; }
+}
+
+.team0 { color: var(--team0); }
+.team1 { color: var(--team1); }
+.team-unknown { color: var(--cds-text-secondary); }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+#board {
+  width: 100%;
+
+  th, td { padding-inline: $spacing-03; }
+  th.num .cds--table-header-label { text-align: right; white-space: nowrap; }
+  th:not(.num) { width: 100%; }
+  tbody tr { height: 40px; cursor: pointer; }
+  tbody tr.cds--data-table--selected td { font-weight: 600; }
+  /* 팀 경계 */
+  tbody tr.team-start td { border-top: 2px solid var(--cds-border-strong-01); }
+  td { white-space: nowrap; }
+  td.num { color: var(--cds-text-primary); }
+  tr.dead .player { opacity: 0.4; }
+  tr.dead .name { text-decoration: line-through; }
+}
+.player { display: flex; align-items: center; gap: $spacing-03; }
+.avatar { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 2px solid currentColor; }
+.who { display: flex; flex-direction: column; min-width: 0; }
+.weapon {
+  @include type.type-style("label-01");
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
+  color: var(--cds-text-secondary);
+  font-weight: 400;
+
+  img { height: 12px; max-width: 54px; object-fit: contain; }
+}
+
+.hint {
+  @include type.type-style("helper-text-01");
+  color: var(--cds-text-helper);
+}
+#detail { margin-top: $spacing-03; }
+#detail > .hint { padding-block: $spacing-03; }
+#detail .cds--tile { min-width: 0; min-height: 0; padding: $spacing-03 $spacing-04; background: var(--cds-layer-02); }
+.cds--tile.held {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  .weapon { @include type.type-style("heading-02"); color: var(--cds-text-primary); }
+  .weapon img { height: 24px; max-width: 110px; }
+}
+.ammo { @include type.type-style("heading-03"); font-variant-numeric: tabular-nums; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin-top: 1px; }
+.tiles.two { grid-template-columns: repeat(2, 1fr); }
+.tiles .cds--tile {
+  display: flex;
+  flex-direction: column;
+  border-top: 2px solid transparent;
+
+  small { @include type.type-style("label-01"); color: var(--cds-text-secondary); }
+  b { @include type.type-style("heading-03"); font-variant-numeric: tabular-nums; }
+}
+.tiles .cds--tile.active { border-top-color: var(--cds-border-interactive); }
+
+.regions { display: flex; flex-direction: column; gap: $spacing-03; }
+.regions .cds--progress-bar { min-width: 0; }
+.regions .cds--progress-bar__label { margin-bottom: $spacing-02; justify-content: space-between; }
+.regions .cds--progress-bar__bar { transition: none; }
+
+.weapon-kills li, #feed li {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  border-bottom: 1px solid var(--cds-border-subtle-02);
+}
+.weapon-kills li { justify-content: space-between; }
+.weapon-kills .weapon { color: var(--cds-text-primary); }
+#feed li { gap: $spacing-02; cursor: pointer; }
+#feed li:hover { background: var(--cds-layer-hover-01); }
+#feed time {
+  @include type.type-style("code-01");
+  margin-right: $spacing-03;
+  color: var(--cds-text-secondary);
+}
+
+/* 타임라인과 재생 컨트롤 */
+footer {
+  flex: none;
+  padding: $spacing-03 $spacing-05 0;
+  background: var(--cds-layer-01);
+  border-top: 1px solid var(--cds-border-subtle-01);
+}
+#rounds { display: flex; gap: 1px; overflow-x: auto; }
+#rounds button {
+  @include type.type-style("label-01");
+  flex: 1 0 36px;
+  min-height: 24px;
+  padding: $spacing-02 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: var(--cds-layer-02);
+  color: var(--cds-text-secondary);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+
+  &:hover { background: var(--cds-layer-hover-02); color: var(--cds-text-primary); }
+  &:focus-visible { outline: 2px solid var(--cds-focus); outline-offset: -2px; }
+  &.current {
+    border-bottom-color: var(--cds-border-interactive);
+    background: var(--cds-layer-selected-02);
+    color: var(--cds-text-primary);
+    font-weight: 600;
+  }
+  &.swap { margin-left: $spacing-05; }
+  small { display: block; }
+}
+#track {
+  position: relative;
+  height: 48px;
+  margin: $spacing-03 0;
+  background: var(--cds-layer-02);
+  cursor: pointer;
+  touch-action: none;
+}
+#progress { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--cds-layer-selected-02); }
+#marks { position: absolute; inset: 0 12px; }
+#playhead {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--cds-border-interactive);
+  pointer-events: none;
+}
+#marks button {
+  position: absolute;
+  top: 50%;
+  translate: -50% -50%;
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+
+  &:hover { scale: 1.4; }
+  &:focus-visible { outline: 2px solid var(--cds-focus); }
+  svg { width: 16px; height: 16px; }
+  &.kill svg { width: 22px; height: 22px; }
+}
+/* 종류별로 높이를 나눠 겹침을 줄인다. */
+#marks .kill { top: 25%; }
+#marks .revive { top: 75%; }
+#marks .plant, #marks .defuse, #marks .explode { top: 78%; color: var(--spike); }
+#marks .defuse { color: var(--cds-text-secondary); }
+#legend {
+  @include type.type-style("label-01");
+  display: flex;
+  gap: $spacing-05;
+  color: var(--cds-text-secondary);
+
+  > span { display: flex; align-items: center; gap: $spacing-02; }
+  svg { width: 12px; height: 12px; fill: currentColor; }
+  .spike svg { color: var(--spike); }
+  #focus { flex: 1; }
+}
+.controls {
+  display: flex;
+  align-items: center;
+  gap: $spacing-03;
+  padding-block: $spacing-02;
+
+  .cds--select { width: auto; margin-left: $spacing-03; }
+}
+#clock { @include type.type-style("code-02"); margin-left: $spacing-03; }

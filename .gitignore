@@ -1,0 +1,9 @@
+node_modules/
+dist/
+dist-web/
+target/
+src-tauri/gen/
+*.vrf
+src/wasm-pkg/
+# 로컬에만 두는 문서
+VRF_Format_Specification.html

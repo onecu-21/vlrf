@@ -1,0 +1,35 @@
+VRF Replay 2D
+Copyright 2026 VRF Replay 2D contributors
+
+Licensed under the Apache License, Version 2.0. See LICENSE.
+
+This product includes the following third-party work.
+
+vrfkit (https://github.com/yakisoba0728/vrfkit) by yakisoba0728 and contributors
+  Copyright 2026 vrfkit contributors. Apache License 2.0.
+  Decodes the replay stream. Included in vendor/vrfkit with one modified file
+  (crates/vrfkit/src/pass.rs, sequential decompression on WebAssembly).
+  Its own notices are in vendor/vrfkit/NOTICE.md. The weapon name table in
+  crates/replay-core/src/weapons.rs is adapted from its
+  tools/equippable_table.py.
+
+ValorantReplayParser (https://github.com/michel-giehl/ValorantReplayParser)
+  Copyright (c) 2026 Michel Giehl. MIT License.
+  vrfkit is derived in part from this project. The license text is reproduced
+  in vendor/vrfkit/NOTICE.md.
+
+IBM Carbon Design System (https://github.com/carbon-design-system/carbon)
+  Copyright IBM Corp. Apache License 2.0.
+
+IBM Plex (https://github.com/IBM/plex)
+  Copyright IBM Corp. SIL Open Font License 1.1.
+
+Tauri (https://github.com/tauri-apps/tauri)
+  Apache License 2.0 or MIT License.
+
+Map, agent and weapon images are requested from https://valorant-api.com at run
+time and are not distributed with this product.
+
+This is an independent project. It is not affiliated with, endorsed by, or
+approved by Riot Games. VALORANT, Riot Games, and related trademarks and assets
+are the property of Riot Games, Inc.

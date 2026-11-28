@@ -1,0 +1,16 @@
+[workspace]
+resolver = "3"
+members = ["crates/replay-core", "crates/replay-wasm", "src-tauri"]
+# vendor/vrfkit 은 자체 워크스페이스다.
+exclude = ["vendor"]
+
+# 디버그 빌드에서도 디코더는 최적화한다. 최적화 없이는 64 MB 리플레이 해석이 매우 느리다.
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.dev.package.replay-core]
+opt-level = 3
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
