@@ -1,27 +1,28 @@
 # VRF Replay 2D
 
-VALORANT `.vrf` 리플레이를 위에서 내려다보며 재생합니다.
+English · [한국어](README.ko-KR.md)
 
-- **브라우저:** <https://vlrf.onecu.dev> (파일은 업로드되지 않고 브라우저 안에서 처리됩니다)
-- **Windows x64 앱:** [Releases](https://github.com/onecu-21/vlrf/releases/latest)
+Plays VALORANT `.vrf` replays as a top-down view.
 
-미니맵 위의 위치·시선·이동 궤적·사격선, 라운드별 타임라인, 점수판(K/D/A, HS% 발로란트·CS2 방식),
-무기·탄약·크레딧·ACS·ADR 등을 보여 줍니다.
+- **Browser:** <https://vlrf.onecu.dev> (files are not uploaded; they are processed inside the browser)
+- **Windows x64 app:** [Releases](https://github.com/onecu-21/vlrf/releases/latest)
 
-> 해석은 [**vrfkit**](https://github.com/yakisoba0728/vrfkit) (by yakisoba0728, Apache-2.0)
-> 을 사용합니다.
+It shows positions, view directions, movement trails and shot lines on the minimap, a per-round timeline, a scoreboard (K/D/A, HS% the VALORANT and CS2 ways),
+weapons, ammo, credits, ACS, ADR and more.
 
-## 개발
+> Parsing is done by [**vrfkit**](https://github.com/yakisoba0728/vrfkit) (by yakisoba0728, Apache-2.0).
+
+## Development
 
 ```bash
 npm install
-npm run tauri dev      # 데스크톱
+npm run tauri dev      # desktop
 npm run tauri build
 
-# 브라우저판 (wasm32 대상과 Cargo.lock 과 같은 버전의 wasm-bindgen-cli 필요)
+# Browser build (needs the wasm32 target and wasm-bindgen-cli at the same version as in Cargo.lock)
 rustup target add wasm32-unknown-unknown
 npm run build:wasm
-npm run build:web      # 결과: dist-web/
+npm run build:web      # output: dist-web/
 ```
 
 ```bash
@@ -29,36 +30,36 @@ cargo test -p replay-core
 cargo run --release -p replay-core --example summary -- <file.vrf>
 ```
 
-## 구성
+## Layout
 
-| 경로 | 역할 |
+| Path | Role |
 |---|---|
-| `crates/replay-core` | VRF → 2D 재생 모델 |
-| `crates/replay-wasm` | 브라우저용 진입점 |
-| `src-tauri` | 데스크톱 앱 (`load_replay` 명령) |
-| `src` | 캔버스 재생 화면. UI 는 IBM Carbon (Gray 100). `src/platform` 이 데스크톱/웹 차이를 담는다 |
-| `vendor/vrfkit` | 고정한 디코더 소스. [수정 내역](vendor/README.md) |
+| `crates/replay-core` | VRF → 2D playback model |
+| `crates/replay-wasm` | Entry point for the browser |
+| `src-tauri` | Desktop app (`load_replay` command) |
+| `src` | Canvas playback screen. The UI is IBM Carbon (Gray 100). `src/platform` holds the desktop/web differences |
+| `vendor/vrfkit` | Pinned decoder source. [Changes](vendor/README.md) |
 
-미니맵과 에이전트·무기 아이콘은 [valorant-api.com](https://valorant-api.com) 에서 받습니다.
-연결할 수 없으면 이동 위치의 점묘를 배경으로 씁니다.
+The minimap and the agent and weapon icons are fetched from [valorant-api.com](https://valorant-api.com).
+When it can't be reached, a dot plot of the movement positions is used as the background.
 
-## 배포
+## Releases
 
-- `main` 에 올리면 `web` 워크플로가 브라우저판을 GitHub Pages 에 배포합니다.
-- `v*` 태그를 올리면 `windows-release` 워크플로가 설치 파일을 Releases 에 올립니다.
+- Pushing to `main` makes the `web` workflow deploy the browser build to GitHub Pages.
+- Pushing a `v*` tag makes the `windows-release` workflow upload the installer to Releases.
 
-## 한계
+## Limitations
 
-- 게임 빌드 13.10 리플레이로 확인했습니다. 새 빌드는 vrfkit 갱신이 필요합니다.
-- 팀(색상)은 라운드 시작 위치로 추정합니다.
-- 부활은 서버의 부활 알림이 있는 경우만 반영합니다.
-- 사격선은 발사 방향만 나타냅니다. 탄착 지점을 모르므로 길이가 고정이고 벽을 통과합니다.
-- 스킬, 연막, 체력은 표시하지 않습니다.
-- 스탯은 현재 재생 시각까지의 누적값이며 아군 피해는 제외합니다.
-  HS% — 발로란트: 총기 적중 중 머리 비율. CS2: 처치 중 헤드샷 처치 비율.
+- Checked with replays from game build 13.10. Newer builds need a vrfkit update.
+- Teams (colors) are inferred from round start positions.
+- Revivals are reflected only when the server sends a revival notice.
+- Shot lines show only the firing direction. The impact point is unknown, so they have a fixed length and pass through walls.
+- Abilities, smokes and health are not shown.
+- Stats are cumulative up to the current playback time and exclude friendly damage.
+  HS%: VALORANT counts the share of gun hits on the head; CS2 counts the share of kills that were headshots.
 
-## 라이선스
+## License
 
-[Apache-2.0](LICENSE). 제3자 고지는 [NOTICE](NOTICE) 를 보세요.
+[Apache-2.0](LICENSE). See [NOTICE](NOTICE) for third-party notices.
 
-Riot Games 와 무관한 비공식 도구입니다. VALORANT 와 관련 상표·자산은 Riot Games, Inc. 의 것입니다.
+This is an unofficial tool not affiliated with Riot Games. VALORANT and related trademarks and assets belong to Riot Games, Inc.
